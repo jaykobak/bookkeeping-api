@@ -5,6 +5,7 @@ import { AppService } from './app.service';
 import { SupabaseModule } from './supabase/supabase.module';
 import { AuthModule } from './auth/auth.module';
 import { CategoriesModule } from './categories/categories.module';
+import { RecordsModule } from './records/records.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { CategoriesModule } from './categories/categories.module';
     SupabaseModule,
     AuthModule,
     CategoriesModule,
+    RecordsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

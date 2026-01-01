@@ -10,6 +10,12 @@ export class SupabaseService {
     const supabaseUrl = this.configService.get<string>('SUPABASE_URL');
     const supabaseKey = this.configService.get<string>('SUPABASE_KEY');
 
+    if (!supabaseUrl || !supabaseKey) {
+      throw new Error(
+        'Your supabase keys are missing',
+      );
+    }
+
     this.client = createClient(supabaseUrl, supabaseKey);
   }
 

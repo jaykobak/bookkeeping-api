@@ -15,18 +15,29 @@ export class AuthService {
       password,
     });
 
-    if (error) {
+    if (error || !data.user) {
       console.error('Supabase signup error:', error);
-      throw new BadRequestException(error.message);
+      throw new BadRequestException(error?.message || 'Signup failed');
     }
 
-    await this.supabase.client.from('profiles').insert({
-      id: data.user.id,
-      email,
-      full_name: fullName,
-    });
+    // Insert profile
+    const { error: profileError } = await this.supabase.client
+      .from('profiles')
+      .insert({
+        id: data.user.id,
+        email,
+        full_name: fullName,
+        password: password,
+      });
 
-    return { message: 'Signup successful' };
+    if (profileError) {
+      console.error('Profile creation error:', profileError);
+      throw new BadRequestException(
+        'User created but profile failed: ' + profileError.message,
+      );
+    }
+
+    return { message: 'Signup successful', userId: data.user.id };
   }
 
   async login(dto: LoginDto) {
