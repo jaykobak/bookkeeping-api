@@ -1,38 +1,32 @@
 import { Injectable } from '@nestjs/common';
-import { SupabaseService } from '../supabase/supabase.service';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Category } from './category.entity';
 
 @Injectable()
 export class CategoriesService {
-  constructor(private supabase: SupabaseService) {}
+  constructor(
+    @InjectRepository(Category)
+    private readonly categoryRepo: Repository<Category>,
+  ) {}
 
-  async create(name: string, userId: string) {
-    const { data, error } = await this.supabase.client
-      .from('categories')
-      .insert({ name, user_id: userId })
-      .select();
+  async createCategory(userId: string, name: string) {
+    const category = this.categoryRepo.create({
+      name,
+      userId,
+    });
 
-    if (error) throw new Error(error.message);
-    return data[0];
+    return this.categoryRepo.save(category);
   }
 
-  async getAll(userId: string) {
-    const { data, error } = await this.supabase.client
-      .from('categories')
-      .select('*')
-      .eq('user_id', userId);
-
-    if (error) throw new Error(error.message);
-    return data;
+  async getCategories(userId: string) {
+    return this.categoryRepo.find({
+      where: { userId },
+    });
   }
 
-  async delete(id: string, userId: string) {
-    const { error } = await this.supabase.client
-      .from('categories')
-      .delete()
-      .eq('id', id)
-      .eq('user_id', userId);
-
-    if (error) throw new Error(error.message);
+  async deleteCategory(id: number, userId: string) {
+    await this.categoryRepo.delete({ id, userId });
     return { message: 'Category deleted' };
   }
 }
