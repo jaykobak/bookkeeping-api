@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
 import { RecordsController } from './records.controller';
 import { RecordsService } from './records.service';
-import { SupabaseModule } from '../supabase/supabase.module';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Record } from './record.entity';
 
 @Module({
-  imports: [SupabaseModule],
+  imports: [TypeOrmModule.forFeature([Record])],
   controllers: [RecordsController],
   providers: [RecordsService],
 })
