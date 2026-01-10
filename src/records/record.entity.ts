@@ -2,18 +2,24 @@ import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
 
 @Entity('records')
 export class Record {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @Column('decimal')
   amount: number;
 
-  @Column({ nullable: true })
+  @Column({ name: 'description', nullable: true })
   note: string;
 
-  @Column()
+  @Column({ name: 'user_id' })
   userId: string;
 
+  @Column({ name: 'category_id' })
+  categoryId: string;
+
   @Column()
-  categoryId: number;
+  type: string;
+
+  @Column({ nullable: true })
+  date: string;
 }

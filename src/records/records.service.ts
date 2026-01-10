@@ -1,9 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { SupabaseService } from '../supabase/supabase.service';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Record } from '../records/record.entity';
 
 @Injectable()
 export class RecordsService {
-  constructor(private supabase: SupabaseService) {}
+  constructor(
+    @InjectRepository(Record)
+    private readonly recordRepo: Repository<Record>,
+  ) {}
 
   async create(data: {
     categoryId: string;
@@ -13,44 +18,27 @@ export class RecordsService {
     date: string;
     userId: string;
   }) {
-    const { data: result, error } = await this.supabase.client
-      .from('records')
-      .insert({
-        category_id: data.categoryId,
-        amount: data.amount,
-        type: data.type,
-        description: data.description,
-        date: data.date,
-        user_id: data.userId,
-      })
-      .select();
-
-    if (error) throw new Error(error.message);
-    return result[0];
+    const record = this.recordRepo.create({
+      categoryId: data.categoryId,
+      amount: data.amount,
+      note: data.description,
+      type: data.type,
+      date: data.date,
+      userId: data.userId,
+    });
+    return this.recordRepo.save(record);
   }
 
-  // using sql join to get category name with records
   async getAll(userId: string) {
-    const { data, error } = await this.supabase.client
-      .from('records')
-      .select('*, categories(name)')
-      .eq('user_id', userId);
-
-    if (error) throw new Error(error.message);
-    return data;
+    return this.recordRepo.find({
+      where: { userId },
+    });
   }
 
-  // using sql join to get category name with single record
   async getOne(id: string, userId: string) {
-    const { data, error } = await this.supabase.client
-      .from('records')
-      .select('*, categories(name)')
-      .eq('id', id)
-      .eq('user_id', userId)
-      .single();
-
-    if (error) throw new Error(error.message);
-    return data;
+    return this.recordRepo.findOne({
+      where: { id, userId },
+    });
   }
 
   async update(
@@ -64,33 +52,17 @@ export class RecordsService {
       date?: string;
     },
   ) {
-    const updateData: any = {};
-    if (data.categoryId) updateData.category_id = data.categoryId;
+    const updateData: Partial<Record> = {};
+    if (data.categoryId) updateData.categoryId = data.categoryId;
     if (data.amount) updateData.amount = data.amount;
-    if (data.type) updateData.type = data.type;
-    if (data.description !== undefined)
-      updateData.description = data.description;
-    if (data.date) updateData.date = data.date;
+    if (data.description !== undefined) updateData.note = data.description;
 
-    const { data: result, error } = await this.supabase.client
-      .from('records')
-      .update(updateData)
-      .eq('id', id)
-      .eq('user_id', userId)
-      .select();
-
-    if (error) throw new Error(error.message);
-    return result[0];
+    await this.recordRepo.update({ id, userId }, updateData);
+    return this.recordRepo.findOne({ where: { id, userId } });
   }
 
   async delete(id: string, userId: string) {
-    const { error } = await this.supabase.client
-      .from('records')
-      .delete()
-      .eq('id', id)
-      .eq('user_id', userId);
-
-    if (error) throw new Error(error.message);
+    await this.recordRepo.delete({ id, userId });
     return { message: 'Record deleted' };
   }
 }

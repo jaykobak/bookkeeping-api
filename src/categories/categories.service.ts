@@ -10,7 +10,7 @@ export class CategoriesService {
     private readonly categoryRepo: Repository<Category>,
   ) {}
 
-  async createCategory(userId: string, name: string) {
+  async create(name: string, userId: string) {
     const category = this.categoryRepo.create({
       name,
       userId,
@@ -19,13 +19,13 @@ export class CategoriesService {
     return this.categoryRepo.save(category);
   }
 
-  async getCategories(userId: string) {
+  async getAll(userId: string) {
     return this.categoryRepo.find({
       where: { userId },
     });
   }
 
-  async deleteCategory(id: number, userId: string) {
+  async delete(id: string, userId: string) {
     await this.categoryRepo.delete({ id, userId });
     return { message: 'Category deleted' };
   }
